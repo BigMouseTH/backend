@@ -1,0 +1,178 @@
+/* ============================================================
+   Big Mouse — หน้าตาแบบ POS (ขาว-ดำ + สีเน้นส้ม)
+   ใช้คู่กับ theme.css (โหมดมืด) — สีทั้งหมดอยู่ในตัวแปรด้านล่าง
+   ============================================================ */
+:root {
+  --pos-accent: #FF6A00;
+  --pos-accent-strong: #E55F00;
+  --pos-accent-soft: #FFF1E7;
+  --pos-bg: #F5F5F3;
+  --pos-card: #FFFFFF;
+  --pos-ink: #111111;
+  --pos-muted: #737373;
+  --pos-line: #E8E8E6;
+  --pos-chip: #F1F1EF;
+  --pos-photo: #F4F4F2;
+  --pos-danger: #E5484D;
+}
+html.dark {
+  --pos-accent: #FF7A1A;
+  --pos-accent-strong: #FF8F3D;
+  --pos-accent-soft: rgba(255, 122, 26, .15);
+  --pos-bg: #0B1120;
+  --pos-card: #111827;
+  --pos-ink: #E5E7EB;
+  --pos-muted: #94A3B8;
+  --pos-line: #263244;
+  --pos-chip: #1F2937;
+  --pos-photo: #EDEDEB;
+  --pos-danger: #F87171;
+}
+
+body.pos-body { background: var(--pos-bg); color: var(--pos-ink); }
+
+/* ---------- แถบเมนูซ้าย ---------- */
+.pos-rail-logo { display: block; width: 44px; height: 44px; border-radius: 9999px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--pos-line); }
+.pos-rail-logo img { width: 100%; height: 100%; object-fit: cover; }
+.pos-rail-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px;
+  color: var(--pos-muted); font-weight: 600; font-size: 14px; text-decoration: none; transition: background-color .15s, color .15s; }
+.pos-rail-item svg { width: 22px; height: 22px; flex: none; }
+.pos-rail-item:hover { background: var(--pos-chip); color: var(--pos-ink); }
+.pos-rail-item.is-active { background: var(--pos-accent-soft); color: var(--pos-accent); }
+@media (min-width: 768px) {
+  .pos-rail-item { flex-direction: column; gap: 5px; padding: 11px 2px 9px; font-size: 11px; text-align: center; }
+}
+
+/* ---------- ปุ่ม / ช่องกรอก ---------- */
+.pos-seg { display: inline-flex; background: var(--pos-chip); border-radius: 9999px; padding: 3px; gap: 2px; }
+.pos-seg > button { padding: 7px 14px; border-radius: 9999px; font-weight: 700; font-size: 13px; color: var(--pos-muted);
+  white-space: nowrap; transition: background-color .15s, color .15s; }
+.pos-seg > button.active { background: var(--pos-card); color: var(--pos-ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.pos-seg.pos-seg-block { display: flex; }
+.pos-seg.pos-seg-block > button { flex: 1; }
+
+.pos-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--pos-line); overflow-x: auto; }
+.pos-tabs > button { padding: 8px 0 10px; font-weight: 700; font-size: 15px; color: var(--pos-muted);
+  border-bottom: 2.5px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.pos-tabs > button .pos-count { font-weight: 500; font-size: 12px; margin-left: 4px; color: var(--pos-muted); }
+.pos-tabs > button.active { color: var(--pos-ink); border-color: var(--pos-accent); }
+
+.pos-label { display: block; font-size: 12px; font-weight: 700; color: var(--pos-muted); margin-bottom: 6px; }
+.pos-input { width: 100%; background: var(--pos-chip); border: 1px solid transparent; border-radius: 12px;
+  padding: 9px 12px; font-weight: 600; font-size: 14px; color: var(--pos-ink); }
+html.dark .pos-input { background: var(--pos-chip); border-color: transparent; color: var(--pos-ink); }
+.pos-input:focus { outline: none; box-shadow: none; border-color: var(--pos-accent); }
+
+.pos-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px;
+  font-weight: 700; font-size: 14px; padding: 10px 16px; transition: background-color .15s, transform .08s; }
+.pos-btn:active { transform: scale(.98); }
+.pos-btn-primary { background: var(--pos-accent); color: #fff; font-weight: 800; font-size: 16px; padding: 15px 18px; width: 100%; border-radius: 16px; }
+.pos-btn-primary:hover { background: var(--pos-accent-strong); }
+.pos-btn-primary:disabled { opacity: .6; }
+.pos-btn-dark { background: var(--pos-ink); color: var(--pos-card); }
+.pos-btn-ghost { background: var(--pos-chip); color: var(--pos-ink); }
+.pos-btn-ghost:hover { background: var(--pos-line); }
+.pos-icon-btn { width: 38px; height: 38px; border-radius: 12px; background: var(--pos-chip); color: var(--pos-ink);
+  display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.pos-icon-btn svg { width: 18px; height: 18px; }
+.pos-icon-btn.is-danger { color: var(--pos-danger); }
+
+/* ---------- การ์ดสินค้า ---------- */
+.pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; }
+@media (max-width: 480px) { .pos-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+.pos-card { position: relative; display: flex; flex-direction: column; text-align: left; background: var(--pos-card);
+  border-radius: 18px; overflow: hidden; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--pos-line);
+  transition: transform .08s ease, border-color .15s, box-shadow .15s; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pos-card:hover { box-shadow: 0 0 0 1px var(--pos-line), 0 6px 16px rgba(0,0,0,.06); }
+.pos-card:active { transform: scale(.97); }
+.pos-card.is-picked { border-color: var(--pos-accent); box-shadow: none; }
+.pos-card-img { aspect-ratio: 4 / 3; background: var(--pos-photo); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pos-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.pos-card-ph { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #111; }
+.pos-card-ph img { width: 34px; height: 34px; object-fit: contain; opacity: .9; }
+.pos-card-ph b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.pos-card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+.pos-card-name { font-weight: 700; font-size: 15px; color: var(--pos-ink); }
+.pos-card-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.pos-card-meta { font-size: 12px; color: var(--pos-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pos-card-price { font-weight: 800; font-size: 15px; color: var(--pos-ink); white-space: nowrap; }
+.pos-card-badge { position: absolute; top: 8px; left: 8px; z-index: 1; min-width: 26px; height: 26px; padding: 0 7px;
+  border-radius: 9999px; background: var(--pos-accent); color: #fff; font-weight: 800; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(255,106,0,.35); }
+.pos-card-stock { position: absolute; top: 8px; right: 8px; z-index: 1; font-size: 11px; font-weight: 700; padding: 3px 8px;
+  border-radius: 9999px; background: rgba(255,255,255,.92); color: #111; }
+.pos-card-stock.is-out { background: #111; color: #fff; }
+.pos-card.is-out .pos-card-img > img, .pos-card.is-out .pos-card-ph { opacity: .4; }
+
+/* ---------- แผงบิล (ขวา) ---------- */
+.pos-bill { background: var(--pos-card); border-left: 1px solid var(--pos-line); }
+@media (min-width: 1024px) { .pos-bill { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; } }
+@media (max-width: 1023px) { .pos-bill { border-left: 0; border-top: 1px solid var(--pos-line); } }
+.pos-line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--pos-line); }
+.pos-line:last-child { border-bottom: 0; }
+.pos-thumb { width: 46px; height: 46px; border-radius: 12px; overflow: hidden; background: var(--pos-photo); flex: none;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #111; }
+.pos-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pos-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--pos-chip); color: var(--pos-muted); vertical-align: 1px; }
+.pos-tag.is-live { background: var(--pos-accent-soft); color: var(--pos-accent); }
+.pos-stepper { display: flex; align-items: center; gap: 2px; flex: none; }
+.pos-stepper > button { width: 32px; height: 32px; border-radius: 9999px; background: var(--pos-chip); color: var(--pos-ink);
+  font-size: 18px; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.pos-stepper > button:active { background: var(--pos-line); }
+.pos-stepper > input { width: 42px; text-align: center; font-weight: 800; font-size: 15px; background: transparent !important;
+  border: 0 !important; padding: 0; color: var(--pos-ink) !important; -moz-appearance: textfield; }
+.pos-stepper > input::-webkit-outer-spin-button, .pos-stepper > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pos-line-total { width: 64px; text-align: right; font-weight: 800; font-size: 15px; flex: none; color: var(--pos-ink); }
+.pos-link { font-size: 12px; font-weight: 600; color: var(--pos-muted); text-decoration: underline; text-underline-offset: 2px; }
+.pos-promo { display: flex; align-items: center; gap: 8px; background: var(--pos-accent-soft); color: var(--pos-accent);
+  border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; }
+.pos-sum-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--pos-muted); }
+.pos-sum-row b { color: var(--pos-ink); font-weight: 700; }
+.pos-total-big { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--pos-ink); }
+.pos-empty { padding: 36px 0; text-align: center; color: var(--pos-muted); font-size: 14px; }
+.pos-empty svg { width: 40px; height: 40px; margin: 0 auto 8px; opacity: .5; }
+
+/* กล่องพับเปิดได้ (ค่าส่ง / ชำระเงิน) */
+.pos-fold { border-radius: 14px; background: var(--pos-chip); }
+.pos-fold > summary { list-style: none; cursor: pointer; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; font-size: 13px; color: var(--pos-ink); }
+.pos-fold > summary::-webkit-details-marker { display: none; }
+.pos-fold > summary .pos-chev { transition: transform .15s; color: var(--pos-muted); }
+.pos-fold[open] > summary .pos-chev { transform: rotate(180deg); }
+.pos-fold > div { padding: 2px 14px 14px; }
+.pos-fold .pos-input { background: var(--pos-card); }
+html.dark .pos-fold .pos-input { background: var(--pos-card); }
+.pos-fold .pos-seg { background: var(--pos-card); }
+.pos-fold .pos-seg > button.active { background: var(--pos-ink); color: var(--pos-card); }
+html.dark .pos-fold .pos-seg > button.active { background: var(--pos-accent); color: #fff; }
+html.dark .pos-seg > button.active { background: #334155; color: #fff; box-shadow: none; }
+
+/* ---------- กล่องทั่วไป / ตาราง ---------- */
+.pos-panel { background: var(--pos-card); border-radius: 20px; box-shadow: 0 0 0 1px var(--pos-line); }
+.pos-table th { font-size: 11px; font-weight: 700; color: var(--pos-muted); text-transform: uppercase; padding: 0 8px 10px; text-align: left; }
+.pos-table td { padding: 11px 8px; border-top: 1px solid var(--pos-line); font-size: 13px; }
+.pos-table tr:hover td { background: var(--pos-chip); }
+
+.pos-h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--pos-ink); }
+.pos-sub { font-size: 13px; color: var(--pos-muted); }
+
+@media print { .pos-rail, .pos-bill, .no-print { display: none !important; } }
+
+/* ---------- แถบบิลลอยด้านล่าง (จอ < 1024px) ---------- */
+.pos-billbar { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 18px;
+  border-radius: 18px; background: var(--pos-ink); color: var(--pos-card); text-align: left;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25); transform: translateY(140%); opacity: 0; pointer-events: none;
+  transition: transform .25s ease, opacity .2s ease; }
+.pos-billbar.is-show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+.pos-billbar-l { display: flex; flex-direction: column; min-width: 0; }
+.pos-billbar-t { font-weight: 800; font-size: 15px; }
+.pos-billbar-s { font-size: 12px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pos-billbar-r { display: flex; align-items: center; gap: 10px; flex: none; }
+.pos-billbar-amt { font-weight: 800; font-size: 20px; }
+.pos-billbar-cta { background: var(--pos-accent); color: #fff; font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 12px; }
+html.dark .pos-billbar { background: #1F2937; color: #F3F4F6; box-shadow: 0 0 0 1px #334155, 0 10px 30px rgba(0,0,0,.5); }
+@media (min-width: 768px) { .pos-billbar { left: 100px; right: 16px; } }
+@media (min-width: 1024px) { .pos-billbar { display: none; } }
+@media (max-width: 1023px) { body.has-billbar main { padding-bottom: 92px; } }
+@media print { .pos-billbar { display: none !important; } }
