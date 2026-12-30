@@ -18,8 +18,8 @@
     settings:  '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
   var items = [
-    ['index', 'เตรียมของ'], ['pricing', 'คิดราคา'], ['stock', 'สต็อก'],
-    ['sales', 'ขาย'], ['purchases', 'รายจ่าย'], ['settings', 'ตั้งค่า']
+    ['index', 'Preparation'], ['pricing', 'Pricing'], ['stock', 'Stock'],
+    ['sales', 'Sales'], ['purchases', 'Purchases'], ['settings', 'Settings']
   ];
   var svg = function (k) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>';
@@ -35,7 +35,7 @@
         '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>' +
       '</button>' +
     '</div>' +
-    '<nav class="flex flex-col gap-1 px-3 md:px-2" aria-label="เมนูหลัก">' +
+    '<nav class="flex flex-col gap-1 px-3 md:px-2" aria-label="Main Navigation">' +
       items.map(function (it) {
         return '<a href="' + it[0] + '.html" class="pos-rail-item' + (it[0] === active ? ' is-active' : '') + '"' +
                (it[0] === active ? ' aria-current="page"' : '') + '>' + svg(it[0]) + '<span>' + it[1] + '</span></a>';
