@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pos.css">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Big Mouse">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="theme.js"></script>
+<title>Scan - Big Mouse Farm</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "bg-main": "#F8FAFC", "card-dark-border": "#1E293B",
+            "text-muted": "#64748B", "surface": "#f8f9ff",
+            "text-inverse": "#FFFFFF", "error-container": "#ffdad6",
+            "text-primary": "#0F172A", "secondary": "#0058be", "primary": "#000000",
+            "kpi-blue": "#3B82F6", "card-light": "#FFFFFF", "card-dark": "#0F172A",
+            "border-light": "#E2E8F0", "state-danger": "#EF4444"
+          },
+          "fontFamily": {
+            "body-md": ["Inter", "sans-serif"], "headline-sm": ["Inter", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"], "headline-md": ["Inter", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="pos-body antialiased text-sm min-h-screen">
+<!-- MOBILE TOP BAR -->
+<header class="md:hidden flex items-center justify-between px-4 py-3 bg-card-light border-b border-border-light sticky top-0 z-20">
+  <div class="flex items-center gap-3">
+    <img alt="Big Mouse Farm" src="apple-touch-icon.png" class="w-8 h-8 rounded-full border border-border-light">
+    <span class="text-sm font-bold text-text-primary">Scan</span>
+  </div>
+  <button id="mobile-menu-btn" class="p-2 text-text-primary" aria-label="เมนู">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+</header>
+
+<aside id="sidebar" data-active="scan"></aside>
+<script src="nav.js"></script>
+
+<main class="md:ml-[88px] min-h-screen">
+<div class="scan-layout">
+
+<section class="scan-a p-4 md:p-6 lg:p-7 min-w-0">
+  <div class="hidden md:block mb-5">
+    <h1 class="pos-h1">Scan</h1>
+    <p class="pos-sub">สแกน QR หรือบาร์โค้ด เพื่อเช็ก เติม หรือหยิบของออก</p>
+  </div>
+
+  <div class="scan-modes" id="modes" role="group" aria-label="เลือกว่าจะทำอะไร">
+    <button type="button" data-mode="check" class="active"><b>เช็กของ</b><span>ดูว่าเหลือเท่าไหร่</span></button>
+    <button type="button" data-mode="in"><b>เติมเข้า</b><span>ของเข้าร้าน</span></button>
+    <button type="button" data-mode="out"><b>หยิบออก</b><span>ใช้ไป / เสีย</span></button>
+  </div>
+
+  <div class="scan-cam" id="cam-box">
+    <div id="reader"></div>
+    <div class="scan-frame" id="scan-frame" hidden></div>
+    <div class="scan-cam-off" id="cam-off">
+      <p id="cam-msg">กดเปิดกล้อง แล้วส่องไปที่รหัส</p>
+      <button type="button" class="pos-btn" style="background:var(--pos-accent);color:#fff" id="btn-start">เปิดกล้อง</button>
+    </div>
+    <button type="button" class="scan-stop" id="btn-stop" hidden>ปิดกล้อง</button>
+    <div class="scan-flash" id="flash" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="check-card" class="pos-panel p-4 mt-4" hidden></div>
+
+</section>
+
+<aside class="pos-bill scan-b" id="list-panel" aria-label="รายการที่สแกน" hidden>
+  <div class="p-5 pb-3 flex items-start justify-between gap-3">
+    <div><h2 class="text-[20px] font-extrabold text-text-primary" id="list-title"></h2><p class="pos-sub" id="list-count"></p></div>
+    <button class="pos-icon-btn is-danger" type="button" id="btn-clear" title="ล้างรายการ" aria-label="ล้างรายการ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+    </button>
+  </div>
+  <div class="flex-1 overflow-y-auto px-5 min-h-[120px]" id="list"></div>
+  <div class="px-5 pt-3 pb-5 border-t border-border-light space-y-3">
+    <p class="scan-note" id="mouse-note" hidden>หนูที่ขายไม่ต้องหยิบออกที่นี่ ระบบตัดสต็อกให้ตอนบันทึกในหน้า Sales อยู่แล้ว ใช้เฉพาะหนูตาย เสีย หรือใช้เอง</p>
+    <input class="pos-input" id="note" type="text" maxlength="120" placeholder="หมายเหตุ (ไม่ใส่ก็ได้)" aria-label="หมายเหตุ">
+    <button class="pos-btn pos-btn-primary" id="btn-save" type="button"></button>
+  </div>
+</aside>
+
+<section class="scan-c px-4 md:px-6 lg:px-7 pb-8 pt-3 min-w-0">
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <h2 class="text-[18px] font-extrabold text-text-primary">ของในร้าน</h2>
+    <button class="pos-icon-btn" type="button" id="btn-sync" title="โหลดใหม่" aria-label="โหลดข้อมูลใหม่">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+  </div>
+  <input class="pos-input mb-2" id="search" type="search" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อของ">
+  <div class="pos-panel px-4" id="all-items"><div class="pos-empty">กำลังโหลด...</div></div>
+</section>
+
+</div>
+</main>
+
+<dialog id="item-dialog" class="scan-dialog">
+  <form id="item-form" method="dialog">
+    <h2 class="text-[20px] font-extrabold" id="dlg-title"></h2>
+    <p class="pos-sub scan-code" id="dlg-code"></p>
+    <div class="pos-seg pos-seg-block my-4" id="dlg-kind">
+      <button type="button" data-kind="item" class="active">ของทั่วไป</button>
+      <button type="button" data-kind="mouse">หนูในสต็อก</button>
+    </div>
+    <div id="f-item" class="grid grid-cols-[1fr_96px] gap-2">
+      <div><label class="pos-label" for="f-name">ชื่อรายการ</label><input class="pos-input" id="f-name" maxlength="80" autocomplete="off" placeholder="เช่น ถุงซิปล็อก"></div>
+      <div><label class="pos-label" for="f-unit">หน่วย</label><input class="pos-input" id="f-unit" maxlength="20" autocomplete="off" value="ชิ้น"></div>
+    </div>
+    <div id="f-mouse" hidden><label class="pos-label" for="f-size">เป็นหนูไซส์ไหน</label><select class="pos-input" id="f-size"></select></div>
+    <p class="scan-err" id="dlg-err" role="alert"></p>
+    <div class="grid grid-cols-2 gap-2 mt-4">
+      <button type="button" class="pos-btn pos-btn-ghost" id="dlg-cancel">ข้าม</button>
+      <button type="submit" class="pos-btn" style="background:var(--pos-accent);color:#fff" id="dlg-ok"></button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  const API = 'https://script.google.com/macros/s/AKfycbzqyyis4htKdNLXhOgAdlzPq-A9LZUtC3kP6OnY8rUgBL9m1ByJQWkvDAqczViTAAuQ/exec';
+  const SIZES = { Mice: ['3XS','2XS','XS','S','M','L','XL','2XL','3XL'], Rat: ['S','M1','M2','M3','L1','L2','XL','2XL','3XL','4XL','5XL','JB'] };
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const sidebar = $('sidebar');
+  $('mobile-menu-btn').addEventListener('click', () => sidebar.classList.remove('-translate-x-full'));
+  $('close-menu-btn').addEventListener('click', () => sidebar.classList.add('-translate-x-full'));
+
+  let mode = 'check', items = [], mice = {}, loaded = false, saving = false;
+  const lists = { in: [], out: [] };          // [{code, qty}] แยกกันคนละโหมด
+  const reqId = { in: '', out: '' };          // กันบันทึกซ้ำเมื่อเน็ตหลุดแล้วกดใหม่
+  const find = code => items.find(i => i.code === code);
+  // คงเหลือ: ของทั่วไป = ในแท็บ Scan Items · หนู = สต็อกจริงจากชีต (null = อ่านไม่ได้)
+  const left = it => it.kind === 'mouse' ? (mice[it.animal.toLowerCase() + '_' + it.size] ?? null) : it.qty;
+  const leftText = it => left(it) === null ? 'อ่านสต็อกไม่ได้' : left(it).toLocaleString() + ' ' + it.unit;
+  const thumb = it => it.kind === 'mouse' && it.animal === 'Mice' ? `<img src="img/mice/${it.size.toLowerCase()}.jpg" alt="">` : `<span>${esc(it.kind === 'mouse' ? it.size : it.name.slice(0, 1))}</span>`;
+
+  async function post(body) {
+    const r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+    if (r.status === 'error') throw new Error(r.message);
+    return r;
+  }
+
+  // ---------- โหลดข้อมูล ----------
+  async function load() {
+    try {
+      const [a, b] = await Promise.all([fetch(API + '?action=scanItems').then(r => r.json()), fetch(API + '?action=getStock').then(r => r.json()).catch(() => [])]);
+      if (a.status !== 'success') throw new Error(a.message);
+      items = a.items; loaded = true; mice = {};
+      (Array.isArray(b) ? b : []).forEach(r => { const n = Number(r.stock); if (r.stock !== '' && !isNaN(n)) mice[r.animal + '_' + r.size] = n; });
+      render();
+    } catch (e) {
+      $('all-items').innerHTML = `<div class="pos-empty">โหลดข้อมูลไม่ได้ กดโหลดใหม่อีกครั้ง<br><small>${esc(e.message)}</small></div>`;
+    }
+  }
+
+  // ---------- วาดหน้าจอ ----------
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('#modes button').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    $('check-card').hidden = true;
+    render();
+  }
+  function render() {
+    const q = $('search').value.trim().toLowerCase();
+    const shown = items.filter(i => !q || i.name.toLowerCase().includes(q));
+    if (loaded) $('all-items').innerHTML = shown.length ? shown.map(it => `
+      <div class="pos-line">
+        <div class="pos-thumb">${thumb(it)}</div>
+        <div class="flex-1 min-w-0"><div class="font-bold text-[14px] text-text-primary truncate">${esc(it.name)}</div>
+          ${it.kind === 'mouse' ? '<div class="pos-sub">หนูในสต็อก</div>' : `<button type="button" class="pos-link" data-edit="${esc(it.code)}">แก้ชื่อ</button>`}</div>
+        <div class="pos-line-total" style="width:auto">${esc(leftText(it))}</div>
+        ${mode === 'check' ? '' : `<button type="button" class="pos-icon-btn" data-pick="${esc(it.code)}" aria-label="เลือก ${esc(it.name)}">+</button>`}
+      </div>`).join('') : `<div class="pos-empty">${q ? 'ไม่เจอชื่อนี้' : 'ยังไม่มีของในระบบ<br>สแกนรหัสแรกเพื่อเริ่มเพิ่มได้เลย'}</div>`;
+
+    const panel = $('list-panel'); panel.hidden = mode === 'check';
+    if (mode === 'check') return;
+    const list = lists[mode], isIn = mode === 'in';
+    $('list-title').textContent = isIn ? 'เติมเข้า' : 'หยิบออก';
+    $('list-count').textContent = list.length ? list.length + ' รายการ' : 'ยังไม่ได้สแกน';
+    $('btn-save').textContent = saving ? 'กำลังบันทึก...' : isIn ? 'บันทึกเติมเข้า' : 'บันทึกหยิบออก';
+    $('btn-save').disabled = saving || !list.length; $('btn-clear').disabled = saving;
+    $('mouse-note').hidden = isIn || !list.some(l => find(l.code)?.kind === 'mouse');
+    $('list').innerHTML = list.length ? list.map((l, i) => {
+      const it = find(l.code), have = left(it), after = have === null ? null : have + (isIn ? l.qty : -l.qty);
+      return `<div class="pos-line">
+        <div class="pos-thumb">${thumb(it)}</div>
+        <div class="flex-1 min-w-0"><div class="font-bold text-[14px] text-text-primary truncate">${esc(it.name)}</div>
+          <div class="text-[12px]" style="color:${after !== null && after < 0 ? 'var(--pos-danger)' : 'var(--pos-muted)'}">${after === null ? 'อ่านสต็อกไม่ได้' : after < 0 ? `เหลือแค่ ${have}` : `${have} → ${after} ${esc(it.unit)}`}</div></div>
+        <div class="pos-stepper">
+          <button type="button" data-step="-1" data-i="${i}" aria-label="ลด">−</button>
+          <input type="number" min="0" inputmode="numeric" value="${l.qty}" data-qty="${i}" aria-label="จำนวน ${esc(it.name)}">
+          <button type="button" data-step="1" data-i="${i}" aria-label="เพิ่ม">+</button>
+        </div></div>`;
+    }).join('') : '<div class="pos-empty">สแกนรหัส หรือกด + ที่ของในร้าน</div>';
+  }
+  function changed() { reqId[mode] = ''; render(); }
+
+  // ---------- เมื่อเจอรหัส ----------
+  function pick(code) {
+    const list = lists[mode], hit = list.find(l => l.code === code);
+    if (hit) hit.qty++; else list.unshift({ code, qty: 1 });
+    changed();
+    flash(`${find(code).name} × ${hit ? hit.qty : 1}`);
+  }
+  function handleCode(code) {
+    code = String(code).trim().slice(0, 500);
+    if (!code || saving || $('item-dialog').open) return;
+    if (!loaded) return flash('กำลังโหลดข้อมูล ลองใหม่อีกครั้ง');
+    if (navigator.vibrate) navigator.vibrate(60);
+    const it = find(code);
+    if (!it) return openForm(code);
+    if (mode !== 'check') return pick(code);
+    $('check-card').innerHTML = `<div class="flex items-center gap-4"><div class="pos-thumb" style="width:64px;height:64px">${thumb(it)}</div>
+      <div class="flex-1 min-w-0"><div class="font-bold text-[16px]">${esc(it.name)}</div><div class="pos-sub">เหลือ</div></div>
+      <div class="pos-total-big" style="font-size:${left(it) === null ? 16 : 34}px">${left(it) === null ? 'อ่านสต็อกไม่ได้' : left(it).toLocaleString() + ` <span class="text-[16px]">${esc(it.unit)}</span>`}</div></div>`;
+    $('check-card').hidden = false;
+  }
+  let flashT; function flash(t) { const f = $('flash'); f.textContent = t; f.classList.add('show'); clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove('show'), 1600); }
+
+  // ---------- รหัสใหม่ / แก้ชื่อ ----------
+  let formCode = '', formKind = 'item', formEdit = false;
+  $('f-size').innerHTML = Object.keys(SIZES).map(a => `<optgroup label="${a}">${SIZES[a].map(s => `<option value="${a}|${s}">${a} ${s}</option>`).join('')}</optgroup>`).join('');
+  function setKind(k) { formKind = k; document.querySelectorAll('#dlg-kind button').forEach(b => b.classList.toggle('active', b.dataset.kind === k)); $('f-item').hidden = k !== 'item'; $('f-mouse').hidden = k !== 'mouse'; }
+  function openForm(code, it) {
+    formCode = code; formEdit = !!it;
+    $('dlg-title').textContent = it ? 'แก้ชื่อรายการ' : 'เจอรหัสใหม่ นี่คืออะไร?';
+    $('dlg-code').textContent = 'รหัส: ' + code;
+    $('dlg-kind').hidden = formEdit; $('dlg-cancel').textContent = it ? 'ยกเลิก' : 'ข้าม'; $('dlg-ok').textContent = it ? 'บันทึก' : 'เพิ่มรายการ';
+    $('f-name').value = it ? it.name : ''; $('f-unit').value = it ? it.unit : 'ชิ้น'; $('dlg-err').textContent = '';
+    setKind('item'); $('item-dialog').showModal(); $('f-name').focus();
+  }
+  $('item-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const [animal, size] = $('f-size').value.split('|');
+    const name = formKind === 'mouse' ? animal + ' ' + size : $('f-name').value.trim();
+    if (!name) { $('dlg-err').textContent = 'ใส่ชื่อรายการก่อน'; return $('f-name').focus(); }
+    const ok = $('dlg-ok'), txt = ok.textContent; ok.disabled = true; ok.textContent = 'กำลังบันทึก...'; $('dlg-err').textContent = '';
+    try {
+      const r = await post({ action: 'scanRegister', code: formCode, name, unit: $('f-unit').value.trim(), kind: formKind, animal, size });
+      const i = items.findIndex(x => x.code === r.item.code);
+      if (i >= 0) items[i] = r.item; else items.push(r.item);
+      $('item-dialog').close();
+      if (formEdit) return render();
+      if (mode === 'check') { render(); handleCode(r.item.code); } else pick(r.item.code);
+      flash('เพิ่ม ' + r.item.name + ' แล้ว');
+    } catch (err) { $('dlg-err').textContent = 'บันทึกไม่ได้: ' + err.message; }
+    finally { ok.disabled = false; ok.textContent = txt; }
+  });
+  $('dlg-cancel').addEventListener('click', () => $('item-dialog').close());
+
+  // ---------- บันทึก ----------
+  async function save() {
+    const m = mode, list = lists[m];
+    if (saving || !list.length) return;
+    if (m === 'out') {
+      const bad = list.find(l => { const h = left(find(l.code)); return h !== null && l.qty > h; });
+      if (bad) return Swal.fire('ของไม่พอ', `${esc(find(bad.code).name)} เหลือ ${esc(leftText(find(bad.code)))}`, 'warning');
+    }
+    saving = true; render();
+    reqId[m] = reqId[m] || Date.now().toString(36) + Math.random().toString(36).slice(2);
+    try {
+      const r = await post({ action: 'scanMove', mode: m, requestId: reqId[m], note: $('note').value, lines: list.map(l => ({ code: l.code, qty: l.qty })) });
+      lists[m] = []; reqId[m] = ''; $('note').value = '';
+      if (r.status === 'partial') Swal.fire('บันทึกไม่ครบ', esc(r.message), 'error');
+      else Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: m === 'in' ? 'เติมเข้าแล้ว' : 'หยิบออกแล้ว', showConfirmButton: false, timer: 2000 });
+      await load();
+    } catch (e) { Swal.fire('บันทึกไม่ได้', esc(e.message) + '<br>รายการยังอยู่ กดบันทึกใหม่ได้เลย', 'error'); }
+    finally { saving = false; render(); }
+  }
+
+  // ---------- กล้อง ----------
+  let cam = null, lastCode = '', lastSeen = 0;
+  async function startCam() {
+    $('btn-start').disabled = true; $('cam-msg').textContent = 'กำลังเปิดกล้อง...';
+    try {
+      if (!window.Html5Qrcode) throw new Error('lib');
+      cam = cam || new Html5Qrcode('reader', { verbose: false });
+      await cam.start({ facingMode: 'environment' }, { fps: 10, disableFlip: false, videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }, text => {
+        // รหัสเดิมที่ยังค้างหน้ากล้องนับครั้งเดียว ยกออกแล้วส่องใหม่จึงนับเพิ่ม
+        const now = Date.now(), same = text === lastCode && now - lastSeen < 1200;
+        lastCode = text; lastSeen = now;
+        if (!same) handleCode(text);
+      }, () => {});
+      $('cam-off').hidden = true; $('btn-stop').hidden = false; $('scan-frame').hidden = false;
+    } catch (e) {
+      const s = String(e && (e.name || '') + ' ' + (e.message || e));
+      $('cam-msg').textContent = /lib/.test(s) ? 'โหลดตัวสแกนไม่ได้ เช็กอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'
+        : /NotAllowed|Permission/i.test(s) ? 'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์กล้องของเว็บนี้ในการตั้งค่าเครื่อง แล้วกดใหม่'
+        : /NotFound|Overconstrained/i.test(s) ? 'ไม่เจอกล้องในเครื่องนี้ ลองเปิดจากมือถือ' : 'เปิดกล้องไม่ได้ ลองกดใหม่อีกครั้ง';
+    }
+    $('btn-start').disabled = false;
+  }
+  async function stopCam() {
+    try { if (cam && cam.isScanning) await cam.stop(); } catch (e) {}
+    $('cam-off').hidden = false; $('btn-stop').hidden = true; $('scan-frame').hidden = true; $('cam-msg').textContent = 'กดเปิดกล้อง แล้วส่องไปที่รหัส';
+  }
+
+  // ---------- ปุ่มต่างๆ ----------
+  $('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !saving) setMode(b.dataset.mode); });
+  $('dlg-kind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (!b || saving) return; const l = lists[mode][b.dataset.i]; l.qty += Number(b.dataset.step); if (l.qty < 1) lists[mode].splice(b.dataset.i, 1); changed(); });
+  $('list').addEventListener('change', e => { const i = e.target.dataset.qty; if (i === undefined || saving) return; const q = Math.max(0, parseInt(e.target.value, 10) || 0); if (q) lists[mode][i].qty = q; else lists[mode].splice(i, 1); changed(); });
+  $('all-items').addEventListener('click', e => { const p = e.target.closest('[data-pick]'), d = e.target.closest('[data-edit]'); if (saving) return; if (p) pick(p.dataset.pick); else if (d) openForm(d.dataset.edit, find(d.dataset.edit)); });
+  $('search').addEventListener('input', render);
+  $('btn-sync').addEventListener('click', load);
+  $('btn-save').addEventListener('click', save);
+  $('btn-clear').addEventListener('click', () => { lists[mode] = []; changed(); });
+  $('btn-start').addEventListener('click', startCam);
+  $('btn-stop').addEventListener('click', stopCam);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
+  window.bmfScan = { handleCode };
+  setMode('check'); load();
+})();
+</script>
+</body>
+</html>

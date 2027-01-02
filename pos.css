@@ -176,3 +176,31 @@ html.dark .pos-billbar { background: #1F2937; color: #F3F4F6; box-shadow: 0 0 0 
 @media (min-width: 1024px) { .pos-billbar { display: none; } }
 @media (max-width: 1023px) { body.has-billbar main { padding-bottom: 92px; } }
 @media print { .pos-billbar { display: none !important; } }
+
+/* ---------- หน้า Scan ---------- */
+[hidden] { display: none !important; }
+.scan-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.scan-modes button { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; border-radius: 16px; text-align: center;
+  background: var(--pos-card); color: var(--pos-ink); box-shadow: 0 0 0 1px var(--pos-line); }
+.scan-modes b { font-size: 16px; font-weight: 800; }
+.scan-modes span { font-size: 11px; color: var(--pos-muted); }
+.scan-modes button.active { background: var(--pos-accent-soft); color: var(--pos-accent); box-shadow: 0 0 0 2px var(--pos-accent); }
+.scan-cam { position: relative; margin-top: 12px; height: min(46vh, 380px); border-radius: 20px; overflow: hidden; background: #111; }
+.scan-cam #reader, .scan-cam #reader video { width: 100% !important; height: 100% !important; object-fit: cover; }
+.scan-cam-off { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; color: #fff; font-size: 14px; }
+.scan-frame { position: absolute; left: 50%; top: 50%; width: min(64%, 240px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px solid rgba(255,255,255,.85); border-radius: 22px; pointer-events: none; }
+.scan-stop { position: absolute; right: 12px; top: 12px; padding: 8px 14px; border-radius: 9999px; background: rgba(0,0,0,.65); color: #fff; font-weight: 700; font-size: 13px; }
+.scan-flash { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px 14px; border-radius: 14px; background: #fff; color: #111; font-weight: 800; text-align: center; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.scan-flash.show { opacity: 1; }
+.scan-note { font-size: 12px; line-height: 1.5; padding: 10px 12px; border-radius: 12px; background: var(--pos-accent-soft); color: var(--pos-ink); }
+.scan-dialog { width: min(420px, calc(100vw - 32px)); margin: auto; padding: 22px; border: 0; border-radius: 22px; background: var(--pos-card); color: var(--pos-ink); }
+.scan-dialog::backdrop { background: rgba(0,0,0,.5); }
+.scan-code { overflow-wrap: anywhere; max-height: 60px; overflow: auto; }
+.scan-err { color: var(--pos-danger); font-size: 13px; font-weight: 600; margin-top: 8px; }
+.scan-err:empty { display: none; }
+.scan-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (max-width: 1023px) { .scan-b { border-bottom: 1px solid var(--pos-line); margin-bottom: 12px; } }
+@media (min-width: 1024px) {
+  .scan-layout { grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto 1fr; }
+  .scan-a { grid-column: 1; grid-row: 1; } .scan-c { grid-column: 1; grid-row: 2; } .scan-b { grid-column: 2; grid-row: 1 / span 2; }
+}
