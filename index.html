@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme.css?v=20270102">
+<link rel="stylesheet" href="pos.css?v=20270102">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Big Mouse">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="theme.js"></script>
+<script src="theme.js?v=20270102"></script>
 <title>Big Mouse Farm - Stock Preparation & Dispatch</title>
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
@@ -53,42 +54,10 @@
 </header>
 
 <!-- SIDEBAR -->
-<aside id="sidebar" class="fixed top-0 left-0 h-screen w-[260px] flex flex-col justify-between bg-card-light border-r border-border-light z-40 p-6 transition-transform transform -translate-x-full md:translate-x-0">
-<div>
-<div class="flex items-center justify-between pb-6 border-b border-border-light">
-  <div class="flex items-center space-x-3">
-    <div class="w-10 h-10 rounded-full border border-border-light bg-[#FFFFFF] flex items-center justify-center p-1 shadow-sm">
-      <img alt="Big Mouse Farm" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaR0YK3kqpBfr2luQLOYfkBcDMTkvHkpqPHiEfdH0nDzSGI9hrhmoJnU2t4snznlidCbpiXVvCi-JhzMxfx_57ug-6RgQZdrSgnrUTGnpttWProL1ikaqVNUIEZ-JMzUp259pG_BGj_hwyniK_F-gJT-cYzOhiObkFZP55vmZZKWnfYV7DVIBZRu59HP0CVLmiprCUf0GKTfhIuT0wVDSiQyqU8n_eY-HsmJY-bvOG9iJFA6zokyTMSBNuX75xytqMZw">
-    </div>
-    <div class="overflow-hidden">
-    <h1 class="text-base font-bold text-text-primary truncate">Big Mouse</h1>
-    <p class="text-xs text-text-muted truncate">Operations</p>
-    </div>
-  </div>
-  <button id="close-menu-btn" class="md:hidden text-text-muted hover:text-text-primary">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-  </button>
-</div>
-<nav class="mt-6 flex flex-col space-y-1.5">
-<a class="flex items-center w-full px-4 py-2.5 rounded-full bg-primary text-text-inverse text-sm font-semibold" href="index.html">Preparation</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-[#F1F5F9]" href="pricing.html">Pricing</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-[#F1F5F9]" href="stock.html">Stock</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-[#F1F5F9]" href="sales.html">Sales</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-[#F1F5F9]" href="purchases.html">Purchases</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-[#F1F5F9]" href="settings.html">Settings</a>
-</nav>
-</div>
-<div class="p-4 rounded-[15px] bg-[#0F172A] text-text-inverse">
-<div class="text-[10px] font-bold uppercase text-text-muted tracking-wider">Facility Ops</div>
-<div class="text-sm font-bold mt-1 text-text-inverse">BKK Hub Unit 02</div>
-<div class="mt-3 pt-2.5 border-t border-slate-700 flex items-center justify-between text-xs">
-<span class="text-[#94A3B8]">Local Cache</span>
-<span class="text-emerald-400 font-bold">Online</span>
-</div>
-</div>
-</aside>
+<aside id="sidebar" data-active="index"></aside>
+<script src="nav.js?v=20270102"></script>
 
-<main class="md:ml-[260px] p-4 md:p-8 max-w-[1600px]">
+<main class="md:ml-[88px] p-4 md:p-8 max-w-[1600px]">
 <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between pb-6 md:pb-8 border-b border-border-light gap-4">
 <div>
 <div class="flex items-center gap-3">

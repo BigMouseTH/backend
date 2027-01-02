@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme.css?v=20270102">
+<link rel="stylesheet" href="pos.css?v=20270102">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Big Mouse">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="theme.js"></script>
+<script src="theme.js?v=20270102"></script>
 <title>Settings — Big Mouse Farm Livestock Commercial Operations</title>
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
@@ -56,41 +57,10 @@
 </header>
 
 <!-- SIDEBAR -->
-<aside id="sidebar" class="w-[260px] h-screen p-6 flex flex-col justify-between shrink-0 fixed top-0 left-0 bg-card-light border-r border-border-light z-40 transition-transform transform -translate-x-full md:translate-x-0">
-<div class="flex flex-col gap-6">
-<div class="flex items-center justify-between pb-4 border-b border-border-light md:border-none md:pb-0">
-  <div class="flex items-center gap-3">
-    <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-card-light border border-slate-200 shadow-sm">
-      <img alt="Big Mouse Farm" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdiQ2Bd4kil8XWMZw4iBd2wfd2Go7afAO7EAm-80_pC6gK7Lk46OXbSb55xP_zCK4aeAyAfEzHkpH-h25R7BJpIJVS87k_c9iISmTz-3gYa0v8oJvSptlcEdvUc7_udtjk36hRfc4UHDN1LvHFeUn3DX7SeUC19mn408VT8TT3TVRj9Jz4Verk7wJmQtAvf5I13KZRGz2nxp-0elIsJtlt_A0YHt7Fbw_elXOKA7IyHOoS9CxPnF4LIpfPoGPbVH_4bw">
-    </div>
-    <div class="flex flex-col">
-      <span class="text-base font-bold text-text-primary tracking-tight">Big Mouse</span>
-      <span class="text-xs text-text-muted">Operations</span>
-    </div>
-  </div>
-  <button id="close-menu-btn" class="md:hidden text-text-muted hover:text-text-primary">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-  </button>
-</div>
-<nav class="flex flex-col gap-1.5 mt-2">
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-surface-container-low" href="index.html">Preparation</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-surface-container-low" href="pricing.html">Pricing</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-surface-container-low" href="stock.html">Stock</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-surface-container-low" href="sales.html">Sales</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full text-text-muted text-sm font-medium hover:bg-surface-container-low" href="purchases.html">Purchases</a>
-<a class="flex items-center w-full px-4 py-2.5 rounded-full bg-primary text-text-inverse text-sm font-semibold transition-all" href="settings.html">Settings</a>
-</nav>
-</div>
-<div class="pt-4 border-t border-border-light flex flex-col gap-2">
-<div class="flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-kpi-blue shrink-0"></span>
-<span class="text-xs font-semibold text-text-primary">System Live Node</span>
-</div>
-<p class="text-xs text-text-muted">Operational v3.0.0</p>
-</div>
-</aside>
+<aside id="sidebar" data-active="settings"></aside>
+<script src="nav.js?v=20270102"></script>
 
-<main class="flex-1 md:ml-[260px] p-4 md:p-8 flex flex-col gap-6 md:gap-8 max-w-[1400px]">
+<main class="flex-1 md:ml-[88px] p-4 md:p-8 flex flex-col gap-6 md:gap-8 max-w-[1400px]">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 md:pb-6 border-b border-border-light">
 <div>
 <h1 class="text-2xl md:text-3xl font-bold text-text-primary tracking-tight">System Settings &amp; Configuration</h1>

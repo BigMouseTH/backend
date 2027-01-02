@@ -61,9 +61,12 @@
       wrap.appendChild(burger);
     }
 
-    // จอใหญ่: หัวแถบเมนูซ้าย ข้างโลโก้ (ที่เดียวกับปุ่มปิดเมนูบนมือถือ)
+    // จอใหญ่: ล่างสุดของแถบเมนูซ้ายแบบ POS (nav.js) หรือข้างโลโก้ในเมนูแบบเดิม
+    var slot = document.getElementById('bmf-switch-slot');
     var closeBtn = document.getElementById('close-menu-btn');
-    if (closeBtn && closeBtn.parentNode) {
+    if (slot) {
+      slot.appendChild(makeSwitch('bmf-switch-desktop'));
+    } else if (closeBtn && closeBtn.parentNode) {
       closeBtn.parentNode.insertBefore(makeSwitch('bmf-switch-desktop'), closeBtn);
     }
 
