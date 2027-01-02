@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js"></script>
 <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -71,7 +71,7 @@
   </div>
 
   <div class="scan-cam" id="cam-box">
-    <div id="reader"></div>
+    <video id="reader" playsinline muted autoplay></video>
     <div class="scan-frame" id="scan-frame" hidden></div>
     <div class="scan-cam-off" id="cam-off">
       <p id="cam-msg">กดเปิดกล้อง แล้วส่องไปที่รหัส</p>
@@ -161,14 +161,18 @@
   }
 
   // ---------- โหลดข้อมูล ----------
+  let loadId = 0;   // โหลดเก่าที่มาถึงทีหลังต้องไม่ทับข้อมูลใหม่
   async function load() {
+    const id = ++loadId;
     try {
       const [a, b] = await Promise.all([fetch(API + '?action=scanItems').then(r => r.json()), fetch(API + '?action=getStock').then(r => r.json()).catch(() => [])]);
+      if (id !== loadId) return;
       if (a.status !== 'success') throw new Error(a.message);
       items = a.items; loaded = true; mice = {};
       (Array.isArray(b) ? b : []).forEach(r => { const n = Number(r.stock); if (r.stock !== '' && !isNaN(n)) mice[r.animal + '_' + r.size] = n; });
       render();
     } catch (e) {
+      if (id !== loadId) return;
       $('all-items').innerHTML = `<div class="pos-empty">โหลดข้อมูลไม่ได้ กดโหลดใหม่อีกครั้ง<br><small>${esc(e.message)}</small></div>`;
     }
   }
@@ -257,6 +261,7 @@
     const ok = $('dlg-ok'), txt = ok.textContent; ok.disabled = true; ok.textContent = 'กำลังบันทึก...'; $('dlg-err').textContent = '';
     try {
       const r = await post({ action: 'scanRegister', code: formCode, name, unit: $('f-unit').value.trim(), kind: formKind, animal, size });
+      loadId++;
       const i = items.findIndex(x => x.code === r.item.code);
       if (i >= 0) items[i] = r.item; else items.push(r.item);
       $('item-dialog').close();
@@ -289,30 +294,71 @@
   }
 
   // ---------- กล้อง ----------
-  let cam = null, lastCode = '', lastSeen = 0;
+  // อ่านจากภาพวิดีโอเต็มความละเอียดโดยตรง (ไม่ย่อ/บีบตามขนาดจอ) ด้วย ZXing WASM
+  const WASM = 'https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/reader/zxing_reader.wasm';
+  const video = $('reader'), frame = document.createElement('canvas'), fctx = frame.getContext('2d', { willReadFrequently: true });
+  let stream = null, session = 0, lastCode = '', lastSeen = 0, readerReady = null;
+  function prepareReader() {
+    if (!readerReady) {
+      readerReady = window.ZXingWASM
+        ? Promise.resolve(ZXingWASM.prepareZXingModule({ overrides: { locateFile: (f, pre) => f.endsWith('.wasm') ? WASM : pre + f }, fireImmediately: true }))
+        : Promise.reject(new Error('reader-lib'));
+      readerReady.catch(() => { readerReady = null; });
+    }
+    return readerReady;
+  }
+  // ตัดเฉพาะส่วนที่เห็นบนจอ (วิดีโอแสดงแบบ cover) ที่ความละเอียดจริงของกล้อง
+  function grab() {
+    const vw = video.videoWidth, vh = video.videoHeight, k = Math.max(video.clientWidth / vw, video.clientHeight / vh);
+    const sw = Math.min(vw, video.clientWidth / k), sh = Math.min(vh, video.clientHeight / k), z = Math.min(1, 1600 / Math.max(sw, sh));
+    frame.width = Math.round(sw * z); frame.height = Math.round(sh * z);
+    fctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, frame.width, frame.height);
+    return fctx.getImageData(0, 0, frame.width, frame.height);
+  }
+  async function readLoop(id) {
+    let hintAt = Date.now() + 6000;
+    while (id === session) {
+      if (video.readyState >= 2 && video.videoWidth && video.clientWidth && !$('item-dialog').open) {
+        try {
+          const found = (await ZXingWASM.readBarcodes(grab(), { tryHarder: true, maxNumberOfSymbols: 1 })).find(r => r.isValid && r.text);
+          if (id !== session) return;
+          if (found) {
+            // รหัสเดิมที่ยังค้างหน้ากล้องนับครั้งเดียว ยกออกแล้วส่องใหม่จึงนับเพิ่ม
+            const now = Date.now(), same = found.text === lastCode && now - lastSeen < 1200;
+            lastCode = found.text; lastSeen = now; hintAt = now + 6000;
+            if (!same) handleCode(found.text);
+          } else if (Date.now() > hintAt) { hintAt = Date.now() + 8000; flash('ยังอ่านไม่ได้ ลองขยับใกล้ขึ้นหรือเพิ่มแสง'); }
+        } catch (e) { console.warn('read failed', e); }
+      } else if ($('item-dialog').open) lastSeen = Date.now();   // ปิดฟอร์มแล้วไม่เด้งรหัสเดิมซ้ำทันที
+      await new Promise(r => setTimeout(r, 100));
+    }
+  }
   async function startCam() {
+    const id = ++session;
     $('btn-start').disabled = true; $('cam-msg').textContent = 'กำลังเปิดกล้อง...';
     try {
-      if (!window.Html5Qrcode) throw new Error('lib');
-      cam = cam || new Html5Qrcode('reader', { verbose: false });
-      await cam.start({ facingMode: 'environment' }, { fps: 10, disableFlip: false, videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }, text => {
-        // รหัสเดิมที่ยังค้างหน้ากล้องนับครั้งเดียว ยกออกแล้วส่องใหม่จึงนับเพิ่ม
-        const now = Date.now(), same = text === lastCode && now - lastSeen < 1200;
-        lastCode = text; lastSeen = now;
-        if (!same) handleCode(text);
-      }, () => {});
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-camera-api');
+      const ready = prepareReader(); ready.catch(() => {});
+      const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if (id !== session) { st.getTracks().forEach(t => t.stop()); return; }
+      stream = st; video.srcObject = st; await video.play(); await ready;
+      if (id !== session) return;
       $('cam-off').hidden = true; $('btn-stop').hidden = false; $('scan-frame').hidden = false;
+      readLoop(id);
     } catch (e) {
-      const s = String(e && (e.name || '') + ' ' + (e.message || e));
-      $('cam-msg').textContent = /lib/.test(s) ? 'โหลดตัวสแกนไม่ได้ เช็กอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'
-        : /NotAllowed|Permission/i.test(s) ? 'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์กล้องของเว็บนี้ในการตั้งค่าเครื่อง แล้วกดใหม่'
-        : /NotFound|Overconstrained/i.test(s) ? 'ไม่เจอกล้องในเครื่องนี้ ลองเปิดจากมือถือ' : 'เปิดกล้องไม่ได้ ลองกดใหม่อีกครั้ง';
-    }
-    $('btn-start').disabled = false;
+      if (id !== session) return;
+      stopCam();
+      const t = String((e && e.name || '') + ' ' + (e && e.message || e));
+      $('cam-msg').textContent = /NotAllowed|Permission/i.test(t) ? 'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์กล้องของเว็บนี้ในการตั้งค่าเครื่อง แล้วกดใหม่'
+        : /NotFound|Overconstrained|no-camera-api/i.test(t) ? 'ใช้กล้องในหน้านี้ไม่ได้ ลองเปิดจากมือถือด้วย Safari หรือ Chrome'
+        : /reader-lib|wasm|fetch|network|abort/i.test(t) && !/NotReadable/.test(t) ? 'โหลดตัวอ่านรหัสไม่ได้ เช็กอินเทอร์เน็ตแล้วกดใหม่' : 'เปิดกล้องไม่ได้ ปิดแอปอื่นที่ใช้กล้องอยู่แล้วกดใหม่';
+    } finally { $('btn-start').disabled = false; }
   }
-  async function stopCam() {
-    try { if (cam && cam.isScanning) await cam.stop(); } catch (e) {}
-    $('cam-off').hidden = false; $('btn-stop').hidden = true; $('scan-frame').hidden = true; $('cam-msg').textContent = 'กดเปิดกล้อง แล้วส่องไปที่รหัส';
+  function stopCam() {
+    session++; lastCode = '';
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; video.srcObject = null;
+    $('cam-off').hidden = false; $('btn-stop').hidden = true; $('scan-frame').hidden = true; $('btn-start').disabled = false; $('cam-msg').textContent = 'กดเปิดกล้อง แล้วส่องไปที่รหัส';
   }
 
   // ---------- ปุ่มต่างๆ ----------
@@ -329,7 +375,7 @@
   $('btn-stop').addEventListener('click', stopCam);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
   window.bmfScan = { handleCode };
-  setMode('check'); load();
+  setMode('check'); load(); prepareReader().catch(() => {});
 })();
 </script>
 </body>
